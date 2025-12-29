@@ -1,0 +1,121 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define TRUE 1
+#define FALSE 0
+
+void temizleGirisBuffer() {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {}
+}
+
+int guvenliSayiAl(const char *mesaj) {
+    char giris[50];
+    int sayi;
+
+    printf("%s", mesaj);
+
+    if (fgets(giris, sizeof(giris), stdin) == NULL)
+        return -1;
+
+    if (sscanf(giris, "%d", &sayi) != 1)
+        return -1;
+
+    return sayi;
+}
+
+int sifreDogrula() {
+    const int dogruSifre = 1234;
+    int deneme = 3;
+    int girilen;
+
+    while (deneme > 0) {
+        girilen = guvenliSayiAl("PIN Giriniz: ");
+
+        if (girilen == dogruSifre) {
+            printf("Giriş başarılı!\n\n");
+            return TRUE;
+        }
+
+        deneme--;
+        printf("Yanlış şifre! Kalan deneme: %d\n", deneme);
+    }
+
+    printf("\nÇok fazla hatalı deneme. Kart bloke edildi!\n");
+    return FALSE;
+}
+
+void menuGoster() {
+    printf("\n------ ATM MENÜ ------\n");
+    printf("1 - Para Yatır\n");
+    printf("2 - Para Çek\n");
+    printf("3 - Bakiye Görüntüle\n");
+    printf("4 - Çıkış\n");
+    printf("----------------------\n");
+}
+
+void paraYatir(int *bakiye) {
+    int miktar = guvenliSayiAl("Yatırmak istediğiniz miktar: ");
+
+    if (miktar <= 0) {
+        printf("Geçersiz miktar!\n");
+        return;
+    }
+
+    *bakiye += miktar;
+    printf("Para yatırma başarılı. Yeni bakiye: %d\n", *bakiye);
+}
+
+void paraCek(int *bakiye) {
+    int miktar = guvenliSayiAl("Çekmek istediğiniz miktar: ");
+
+    if (miktar <= 0) {
+        printf("Geçersiz miktar!\n");
+        return;
+    }
+
+    if (miktar > *bakiye) {
+        printf("Yetersiz bakiye! Mevcut Bakiye: %d\n", *bakiye);
+        return;
+    }
+
+    *bakiye -= miktar;
+    printf("Para çekme başarılı. Yeni bakiye: %d\n", *bakiye);
+}
+
+void bakiyeGoster(int bakiye) {
+    printf("Mevcut Bakiyeniz: %d\n", bakiye);
+}
+
+int main() {
+    int bakiye = 1000;
+    int secim;
+
+    if (!sifreDogrula())
+        return 0;
+
+    while (TRUE) {
+        menuGoster();
+        secim = guvenliSayiAl("Seçiminiz: ");
+
+        switch (secim) {
+            case 1:
+                paraYatir(&bakiye);
+                break;
+            case 2:
+                paraCek(&bakiye);
+                break;
+            case 3:
+                bakiyeGoster(bakiye);
+                break;
+            case 4:
+                printf("Çıkış yapılıyor... İyi günler!\n");
+                return 0;
+            default:
+                printf("Geçersiz seçim!\n");
+        }
+    }
+
+    return 0;
+}
